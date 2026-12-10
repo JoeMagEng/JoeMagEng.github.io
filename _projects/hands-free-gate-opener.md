@@ -16,6 +16,8 @@ layout: project
 
 My apartment's parking gate opens with a Linear MultiCode clicker (model 3089): 300 MHz, a 10-position DIP switch fixed code, and a 9 V battery. I go in and out through the same gate, so I was clicking it every time I arrived and every time I left.
 
+![My Linear MultiCode clicker opened up (DIP switches blurred) and its model label](/assets/projects/hands-free-gate-opener/clicker.jpg)
+
 The official fix for my car is a HomeLink module at roughly $300. I wanted something cheaper that didn't touch the gate and took zero effort: the gate should just open as I pull up, in both directions, with no tap and no phone.
 
 ## Build
@@ -41,7 +43,15 @@ Target parts cost is about $20 to $40, and I already owned the ESP32.
 
 **Electronics.** Twelve jumper wires, everything on 3.3 V from the ESP32's regulator. The CC1101 runs on SPI (SCK 18, MISO 19, MOSI 23, CSN 5) with GDO0 on GPIO4 for transmit and GDO2 on GPIO16 for recording the clicker. The GPS TX goes to GPIO26. I drew the wiring as a diagram and as a Fritzing sketch with breadboard and schematic views, with custom parts for the ESP32 DevKitC, CC1101 and NEO-6M.
 
+![Wiring diagram: CC1101 radio and NEO-6M GPS connected to the ESP32 DevKit](/assets/projects/hands-free-gate-opener/wiring-diagram.png)
+
+![Fritzing breadboard view](/assets/projects/hands-free-gate-opener/fritzing-breadboard.png)
+
+![Fritzing schematic view](/assets/projects/hands-free-gate-opener/fritzing-schematic.png)
+
 **CAD.** A parametric OpenSCAD enclosure, about 81 × 65 × 34 mm, printed in two parts in PETG or ASA because PLA softens in a parked car. The ESP32 sits on end ledges with 22 mm of room underneath for the Dupont plugs, the USB port lines up with an end-wall cutout, the radio and GPS boards share a back bay, the antenna exits through a 7 mm hole, and the GPS patch sits in a pocket under the lid facing up. Four M3 screws hold the lid, and two slots take zip ties for mounting in the glovebox or armrest bin. Board sizes are variables at the top of the file so I can match them to my calipers before printing.
+
+![OpenSCAD render of the two-part enclosure: base and lid](/assets/projects/hands-free-gate-opener/enclosure-render.png)
 
 **How I used AI.** I worked through this project with Claude. It identified my remote's model and specs from photos, compared options (HomeLink, spare remotes, a phone-triggered clicker, a DIY box), helped design the GPS trigger logic, researched parts and prices, worked out the wiring, generated the OpenSCAD enclosure and the Fritzing file (including the custom parts), and wrote the build documentation and testing plan. I made the calls on cost, standalone operation and where the box lives in the car.
 
@@ -65,15 +75,12 @@ To fill in after the build and gate test.
 {% comment %}
 PHOTO SHOT LIST (save to /assets/projects/hands-free-gate-opener/)
 
-Already in the project (crop or blur the DIP switches before posting):
-- clicker-front.jpg      The original Linear 3089 clicker (from IMG_6691-6695)
-- clicker-inside.jpg     The opened clicker. Blur or hide the DIP switch positions, never show the code.
-
-Diagrams already generated (export to JPG/PNG):
-- wiring-diagram.png     enclosure/wiring.png
-- fritzing-breadboard.png  fritzing/fritzing_breadboard.png
-- fritzing-schematic.png   fritzing/fritzing_schematic.png
-- enclosure-render.png   enclosure/preview.png (or a nicer OpenSCAD render)
+Already added and embedded above:
+- clicker.jpg            Opened clicker (DIP switches blurred) beside its model label
+- wiring-diagram.png     from enclosure/wiring.png
+- fritzing-breadboard.png
+- fritzing-schematic.png
+- enclosure-render.png   OpenSCAD preview of base and lid
 
 To take as you build:
 - cover.jpg              Finished box in the glovebox or armrest with the gate in view (front matter image)
