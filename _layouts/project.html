@@ -1,29 +1,37 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include head.html %}
     <title>{{ page.title }} | Joseph Magliulo</title>
     <meta name="description" content="{{ page.summary }}">
-    <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
 </head>
 <body>
-    <header>
-        <nav>
-            <ul>
-                <li><a href="{{ '/' | relative_url }}">Home</a></li>
-                <li><a href="{{ '/#projects' | relative_url }}">Projects</a></li>
-                <li><a href="{{ '/#contact' | relative_url }}">Contact</a></li>
-            </ul>
-        </nav>
-        <h1>{{ page.title }}</h1>
-        <p>{{ page.summary }}</p>
-        {% if page.dates or page.status %}<p class="project-meta">{{ page.dates }}{% if page.status %} <span class="status-badge">{{ page.status }}</span>{% endif %}</p>{% endif %}
-        {% if page.tags %}
-        <ul class="tags">
-            {% for tag in page.tags %}<li>{{ tag }}</li>{% endfor %}
+<div class="wrap">
+    <nav class="topnav">
+        <a class="brand" href="{{ '/' | relative_url }}">JM / DWG-001</a>
+        <ul>
+            <li><a href="{{ '/' | relative_url }}">Home</a></li>
+            <li><a href="{{ '/#projects' | relative_url }}">Projects</a></li>
+            <li><a href="#contact">Contact</a></li>
         </ul>
-        {% endif %}
+    </nav>
+
+    <header class="sheet project-head">
+        <div class="hero">
+            <div class="hero-text">
+                <p class="label">Project sheet{% if page.status %} · <span class="status-inline">{{ page.status }}</span>{% endif %}</p>
+                <h1 class="project-title">{{ page.title }}</h1>
+                <p class="lead">{{ page.summary }}</p>
+            </div>
+            <div class="hero-fig small">
+                {% if page.figure %}{% include figs/{{ page.figure }}.svg %}{% else %}{% include figs/default.svg %}{% endif %}
+            </div>
+        </div>
+        <div class="titleblock">
+            <div><b>Drawn by</b>J. Magliulo</div>
+            <div><b>Dates</b>{{ page.dates | default: page.date | date: "%B %Y" }}</div>
+            <div class="wide"><b>Materials &amp; tools</b>{% if page.tags %}{{ page.tags | join: " · " }}{% endif %}</div>
+        </div>
     </header>
 
     <main class="project-page">
@@ -45,9 +53,13 @@
         <p class="back-link"><a href="{{ '/#projects' | relative_url }}">&larr; All projects</a></p>
     </main>
 
-    <footer id="contact">
-        <p>Email: <a href="mailto:j.magliulo0@gmail.com">j.magliulo0@gmail.com</a> &middot;
-           GitHub: <a href="https://github.com/JoeMagEng" target="_blank" rel="noopener">github.com/JoeMagEng</a></p>
+    <footer id="contact" class="site-footer">
+        <span>Rev A · Let's build something.</span>
+        <span>
+            <a href="mailto:j.magliulo0@gmail.com">j.magliulo0@gmail.com</a> &nbsp;·&nbsp;
+            <a href="https://github.com/JoeMagEng" target="_blank" rel="noopener">github.com/JoeMagEng</a>
+        </span>
     </footer>
+</div>
 </body>
 </html>

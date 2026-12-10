@@ -9,6 +9,7 @@ cover:            # Add /assets/projects/hands-free-gate-opener/cover.jpg once i
 repo:
 video:
 cad:
+figure: hands-free-gate-opener
 layout: project
 ---
 
