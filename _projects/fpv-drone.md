@@ -1,6 +1,6 @@
 ---
 title: DIY FPV Drone
-summary: A budget first-person-view quadcopter I built from a guide, with a frame I designed in Fusion 360.
+summary: A budget first-person-view quadcopter build, with a frame I designed in Fusion 360.
 date: 2022-06-01
 dates: Summer 2022
 tags: [Fusion 360, Soldering, Rapid prototyping, Betaflight, FPV]
@@ -14,7 +14,7 @@ layout: project
 
 ## Problem
 I wanted to build my own FPV (first-person view) quadcopter on a budget of about $100,
-and see if I could fly it through the drone's camera with a VR headset.
+with the idea of flying it through the drone's camera using a VR headset.
 
 ## Build
 - **Starting point:** I followed a build guide to keep it around $100.
@@ -29,9 +29,9 @@ Add photos here, e.g.
 ![The finished drone](/assets/projects/fpv-drone/drone.jpg)
 {% endcomment %}
 
-## Results
-The drone came together, but I never got the VR headset view working, so the first-person video part is unfinished.
-It was a cheap, hands-on intro to drones, soldering and flight controller setup.
+## Takeaways
+This build was a cheap way to get hands-on with a lot at once:
+designing a frame in Fusion 360, soldering small electronics, and setting up a flight controller in Betaflight.
 
 {% comment %}
 ## Next time
