@@ -18,7 +18,7 @@
         </nav>
         <h1>{{ page.title }}</h1>
         <p>{{ page.summary }}</p>
-        {% if page.dates %}<p class="project-meta">{{ page.dates }}</p>{% endif %}
+        {% if page.dates or page.status %}<p class="project-meta">{{ page.dates }}{% if page.status %} <span class="status-badge">{{ page.status }}</span>{% endif %}</p>{% endif %}
         {% if page.tags %}
         <ul class="tags">
             {% for tag in page.tags %}<li>{{ tag }}</li>{% endfor %}

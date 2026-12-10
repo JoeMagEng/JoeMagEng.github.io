@@ -5,6 +5,7 @@ title: Project Name
 summary: One sentence on what it is and what it does.
 date: 2026-12-01          # When it finished (or started). Newest shows first on the homepage.
 dates: Fall 2026          # How the dates read on the page. Optional.
+status: In progress       # Optional. Shows a badge; delete the line when the project is done.
 tags: [Arduino, CAD, Python]
 cover: /assets/projects/<short-name>/cover.jpg   # Optional. Shows on the homepage card and top of the page.
 repo: https://github.com/JoeMagEng/<repo>        # Optional.
