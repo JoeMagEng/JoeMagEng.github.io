@@ -25,9 +25,10 @@ Project pages are Markdown files. GitHub Pages (Jekyll) turns each one into a pa
 
 1. Copy `PROJECT_TEMPLATE.md` to `_projects/<short-name>.md` (for example `_projects/robot-arm.md`).
 2. Fill in the top section (title, summary, date, tags) and the Problem, Build, Results and Next time sections.
-3. Put photos in `assets/projects/<short-name>/`. Resize them to about 1600px wide so pages load fast. Set `cover:` to the best one.
-4. If the project has code, link its repo with `repo:` and use the same headings in that repo's README.
-5. Commit and push. The site rebuilds in a minute or two.
+3. Optional: add a simple line drawing at `_includes/figs/<short-name>.svg` and set `figure: <short-name>`. It shows on the card until there is a cover photo.
+4. Put photos in `assets/projects/<short-name>/`. Resize them to about 1600px wide so pages load fast. Set `cover:` to the best one.
+5. If the project has code, link its repo with `repo:` and use the same headings in that repo's README.
+6. Commit and push. The site rebuilds in a minute or two.
 
 Tip: take phone photos and jot notes while you build, then write the page at each milestone.
 

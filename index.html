@@ -4,48 +4,75 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include head.html %}
     <title>Joseph Magliulo | Robotics Portfolio</title>
-    <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+    <meta name="description" content="Mechanical engineer in NYC, building robots and using AI to build them faster.">
 </head>
 <body>
-    <header>
-        <nav>
-            <ul>
-                <li><a href="#about">About</a></li>
-                <li><a href="#projects">Projects</a></li>
-                <li><a href="#skills">Skills</a></li>
-                <li><a href="#contact">Contact</a></li>
-            </ul>
-        </nav>
-        <h1>Joseph Magliulo</h1>
-        <p>Mechanical engineer in NYC, building robots and using AI to build them faster.</p>
+<div class="wrap">
+    <nav class="topnav">
+        <a class="brand" href="{{ '/' | relative_url }}">JM / DWG-001</a>
+        <ul>
+            <li><a href="#about">About</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="sheet">
+        <div class="hero">
+            <div class="hero-text">
+                <p class="label">Mechanical engineer · New York City</p>
+                <h1>Joseph<br>Magliulo</h1>
+                <p class="lead">I build robots, and I use AI to build them faster. Linkages, motors, boards and code, drawn up and made real.</p>
+            </div>
+            <div class="hero-fig">
+                <span class="fig-note top">Detail A · Jansen linkage</span>
+                {% include linkage.svg %}
+                <span class="fig-note bottom">Scale 1:2</span>
+            </div>
+        </div>
+        <div class="titleblock">
+            <div><b>Drawn by</b>J. Magliulo</div>
+            <div><b>School</b>Stony Brook University, B.E.</div>
+            <div><b>Discipline</b>Mechanical / Robotics</div>
+            <div><b>Location</b>NYC</div>
+        </div>
     </header>
 
     <section id="about">
-        <h2>About Me</h2>
-        <p>
-            Hi, I'm Joseph, a mechanical engineer (B.E., Stony Brook University) who loves robotics and automation.
-            I design, prototype and build hands-on projects, from an eight-legged walking robot to small sensing robots.
-            I use AI tools along the way to write and debug code, work through designs, and document what I build.
-        </p>
+        <div class="sec-head"><h2><span>01</span>About</h2></div>
+        <div class="about">
+            <p class="label">Notes</p>
+            <p>
+                Hi, I'm Joseph, a mechanical engineer (B.E., Stony Brook University) who loves robotics and automation.
+                I design, prototype and build hands-on projects, from an eight-legged walking robot to small sensing robots.
+                I use AI tools along the way to write and debug code, work through designs, and document what I build.
+            </p>
+        </div>
     </section>
 
     <section id="projects">
-        <h2>Projects</h2>
+        {% assign projects = site.projects | sort: "date" | reverse %}
+        <div class="sec-head"><h2><span>02</span>Projects</h2><span class="label muted">{{ projects.size }} sheets</span></div>
         <div class="project-grid">
-            {% assign projects = site.projects | sort: "date" | reverse %}
             {% for project in projects %}
             <a class="project-card" href="{{ project.url | relative_url }}">
-                {% if project.cover %}
-                <img src="{{ project.cover | relative_url }}" alt="{{ project.title }}" loading="lazy">
-                {% else %}
-                <div class="project-card-placeholder" aria-hidden="true">{{ project.title }}</div>
-                {% endif %}
-                <div class="project-card-body">
-                    <h3>{{ project.title }}</h3>
+                <div class="card-fig">
+                    <span class="sheet-no">Sheet {{ forloop.rindex | prepend: '0' | slice: -2, 2 }}</span>
                     {% if project.status %}<span class="status-badge">{{ project.status }}</span>{% endif %}
+                    {% if project.cover %}
+                    <img src="{{ project.cover | relative_url }}" alt="{{ project.title }}" loading="lazy">
+                    {% elsif project.figure %}
+                    {% include figs/{{ project.figure }}.svg %}
+                    {% else %}
+                    {% include figs/default.svg %}
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if project.dates %}<span class="card-date">{{ project.dates }}</span>{% endif %}
+                    <h3>{{ project.title }}</h3>
                     <p>{{ project.summary }}</p>
                     {% if project.tags %}
                     <ul class="tags">
@@ -59,21 +86,30 @@
     </section>
 
     <section id="skills">
-        <h2>My Skills</h2>
-        <ul>
-            <li>AI-assisted engineering: using AI tools to prototype code, debug, and document projects</li>
-            <li>CAD: Fusion 360, SOLIDWORKS, AutoCAD, CATIA V5</li>
-            <li>Programming: Python, C++, MATLAB, Arduino</li>
-            <li>Robotics &amp; motion: KUKA and Fanuc robots, stepper/servo tuning, sensors, pneumatics</li>
-            <li>Electronics: simple PCB design, motor drivers, power distribution</li>
-            <li>Fabrication: rapid prototyping, CNC, lathe, milling, soldering</li>
-        </ul>
+        <div class="sec-head"><h2><span>03</span>Skills</h2><span class="label muted">Bill of materials</span></div>
+        <div class="specs">
+            <div>
+                <h4>Design</h4>
+                <p>Fusion 360 · SOLIDWORKS · AutoCAD · CATIA V5<br>AI-assisted engineering: prototyping code, debugging and documenting projects</p>
+            </div>
+            <div>
+                <h4>Build</h4>
+                <p>KUKA and Fanuc robots · stepper/servo tuning · sensors · pneumatics<br>Rapid prototyping · CNC · lathe · milling · soldering</p>
+            </div>
+            <div>
+                <h4>Code &amp; electronics</h4>
+                <p>Python · C++ · MATLAB · Arduino<br>Simple PCB design · motor drivers · power distribution</p>
+            </div>
+        </div>
     </section>
 
-    <footer id="contact">
-        <h2>Contact Me</h2>
-        <p>Email: <a href="mailto:j.magliulo0@gmail.com">j.magliulo0@gmail.com</a></p>
-        <p>GitHub: <a href="https://github.com/JoeMagEng" target="_blank">github.com/JoeMagEng</a></p>
+    <footer id="contact" class="site-footer">
+        <span>Rev A · Let's build something.</span>
+        <span>
+            <a href="mailto:j.magliulo0@gmail.com">j.magliulo0@gmail.com</a> &nbsp;·&nbsp;
+            <a href="https://github.com/JoeMagEng" target="_blank" rel="noopener">github.com/JoeMagEng</a>
+        </span>
     </footer>
+</div>
 </body>
 </html>

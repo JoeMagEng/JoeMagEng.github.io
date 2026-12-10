@@ -8,6 +8,7 @@ cover:
 repo:
 video:
 cad:
+figure: covid-screening-robot
 layout: project
 ---
 

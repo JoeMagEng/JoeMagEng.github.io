@@ -1,0 +1,10 @@
+<svg viewBox="0 0 300 260" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+  <circle cx="150" cy="70" r="26" stroke-dasharray="4 4" class="dim"/><circle cx="150" cy="70" r="4" class="fill-acc" stroke="none"/>
+  <g class="crank"><path d="M150 70 L172 58" class="acc"/></g>
+  <path d="M172 58 L110 40 L80 110 L150 70 M110 40 L60 80 L80 110 L118 230 L140 140 L80 110 M172 58 L140 140"/>
+  <circle cx="110" cy="40" r="4"/><circle cx="80" cy="110" r="4"/><circle cx="60" cy="80" r="4"/><circle cx="140" cy="140" r="4"/><circle cx="172" cy="58" r="4"/>
+  <circle cx="118" cy="230" r="5" class="fill-acc" stroke="none"/>
+  <path d="M90 238 C110 246 150 246 170 236 C190 226 150 206 118 214 C96 220 84 232 90 238Z" class="acc trace" stroke-dasharray="3 3"/>
+  <path d="M200 70 H270 M200 230 H270 M255 70 V230" class="dim" stroke-width="1"/>
+  <text x="262" y="150" class="dim-text" transform="rotate(90 262 150)">STRIDE PATH</text>
+</svg>

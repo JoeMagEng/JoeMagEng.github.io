@@ -11,6 +11,7 @@ cover: /assets/projects/<short-name>/cover.jpg   # Optional. Shows on the homepa
 repo: https://github.com/JoeMagEng/<repo>        # Optional.
 video:                                           # Optional. YouTube or similar link.
 cad:                                             # Optional. Onshape / Fusion share link.
+figure:                                          # Optional. Line drawing for the card when there is no cover photo: put <short-name>.svg in _includes/figs/ and write <short-name> here.
 layout: project
 ---
 

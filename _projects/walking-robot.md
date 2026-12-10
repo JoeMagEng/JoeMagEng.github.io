@@ -8,6 +8,7 @@ cover:
 repo:
 video:
 cad:
+figure: walking-robot
 layout: project
 ---
 
