@@ -1,13 +1,16 @@
-/* Blueprint theme: the site reads like an engineering drawing set.
-   Navy grid paper, white line work, a yellow accent for "live" parts. */
+/* Drawing-set theme on green engineering paper.
+   Pale yellow-green paper, green grid, dark green line work,
+   an olive accent for labels and a chartreuse highlighter for "live" parts. */
 :root {
-    --bg: #0d2a4a;
-    --grid: rgba(190, 220, 255, 0.13);
-    --grid-fine: rgba(190, 220, 255, 0.05);
-    --ink: #e8f1ff;
-    --text: #cfe0f7;
-    --dim: #8fb3dc;
-    --acc: #ffd166;
+    --bg: #eef3d0;
+    --grid: rgba(92, 140, 40, 0.22);
+    --grid-fine: rgba(92, 140, 40, 0.09);
+    --ink: #1d2b12;
+    --text: #34431f;
+    --dim: #566a36;
+    --acc: #5b7400;
+    --hi: #c9e43c;
+    --card: rgba(246, 249, 228, 0.85);
     --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
     --cond: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
 }
@@ -51,6 +54,7 @@ img { max-width: 100%; height: auto; }
 svg .dim { stroke: var(--dim); }
 svg .acc { stroke: var(--acc); }
 svg .fill-acc { fill: var(--acc); }
+svg .hi { stroke: var(--hi); }
 svg .dim-text { fill: var(--dim); stroke: none; font: 10px var(--mono); }
 
 /* Navigation */
@@ -149,12 +153,12 @@ h2 span { font-family: var(--mono); font-size: 13px; color: var(--acc); }
     display: flex;
     flex-direction: column;
     border: 1.5px solid var(--ink);
-    background: rgba(13, 42, 74, 0.6);
+    background: var(--card);
     text-decoration: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .project-card:hover,
-.project-card:focus-visible { transform: translate(-4px, -4px); box-shadow: 4px 4px 0 var(--acc); outline: none; }
+.project-card:focus-visible { transform: translate(-4px, -4px); box-shadow: 4px 4px 0 var(--hi); outline: none; }
 
 .card-fig {
     position: relative;
@@ -177,13 +181,13 @@ h2 span { font-family: var(--mono); font-size: 13px; color: var(--acc); }
     z-index: 1;
     font-size: 10px;
     font-weight: 600;
-    background: var(--acc);
-    color: #1b1300;
+    background: var(--hi);
+    color: var(--ink);
     padding: 2px 8px;
     letter-spacing: 0.1em;
     text-transform: uppercase;
 }
-.status-inline { color: var(--ink); background: rgba(255, 209, 102, 0.18); padding: 0 6px; }
+.status-inline { color: var(--ink); background: var(--hi); padding: 0 6px; }
 
 .card-body { padding: 16px 18px 18px; flex: 1; }
 .card-body h3 { font-family: var(--cond); font-size: 21px; line-height: 1.15; margin: 0 0 8px; text-transform: uppercase; }
@@ -253,3 +257,10 @@ h2 span { font-family: var(--mono); font-size: 13px; color: var(--acc); }
     .topnav .brand { display: none; }
     .topnav ul { gap: 16px; }
 }
+
+/* Chartreuse highlighter accents */
+h2 span { background: var(--hi); color: var(--ink); padding: 1px 6px; }
+.project-page h2::before { background: var(--hi); color: var(--ink); padding: 1px 6px; }
+.hero-fig { background: linear-gradient(160deg, rgba(201, 228, 60, 0.28), rgba(201, 228, 60, 0) 70%); }
+.site-footer { background: var(--hi); border: 1.5px solid var(--ink); padding: 24px 22px; margin-bottom: 40px; }
+.site-footer a { color: var(--ink); }
