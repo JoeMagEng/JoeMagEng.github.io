@@ -1,0 +1,78 @@
+---
+# Front matter lets GitHub Pages (Jekyll) fill in the project cards below.
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Joseph Magliulo | Robotics Portfolio</title>
+    <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+</head>
+<body>
+    <header>
+        <nav>
+            <ul>
+                <li><a href="#about">About</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+        <h1>Joseph Magliulo</h1>
+        <p>Mechanical engineer in NYC, building robots and using AI to build them faster.</p>
+    </header>
+
+    <section id="about">
+        <h2>About Me</h2>
+        <p>
+            Hi, I'm Joseph, a mechanical engineer (B.E., Stony Brook University) who loves robotics and automation.
+            I design, prototype and build hands-on projects, from an eight-legged walking robot to small sensing robots.
+            I use AI tools along the way to write and debug code, work through designs, and document what I build.
+        </p>
+    </section>
+
+    <section id="projects">
+        <h2>Projects</h2>
+        <div class="project-grid">
+            {% assign projects = site.projects | sort: "date" | reverse %}
+            {% for project in projects %}
+            <a class="project-card" href="{{ project.url | relative_url }}">
+                {% if project.cover %}
+                <img src="{{ project.cover | relative_url }}" alt="{{ project.title }}" loading="lazy">
+                {% else %}
+                <div class="project-card-placeholder" aria-hidden="true">{{ project.title }}</div>
+                {% endif %}
+                <div class="project-card-body">
+                    <h3>{{ project.title }}</h3>
+                    <p>{{ project.summary }}</p>
+                    {% if project.tags %}
+                    <ul class="tags">
+                        {% for tag in project.tags %}<li>{{ tag }}</li>{% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2>My Skills</h2>
+        <ul>
+            <li>AI-assisted engineering: using AI tools to prototype code, debug, and document projects</li>
+            <li>CAD: Fusion 360, SOLIDWORKS, AutoCAD, CATIA V5</li>
+            <li>Programming: Python, C++, MATLAB, Arduino</li>
+            <li>Robotics &amp; motion: KUKA and Fanuc robots, stepper/servo tuning, sensors, pneumatics</li>
+            <li>Electronics: simple PCB design, motor drivers, power distribution</li>
+            <li>Fabrication: rapid prototyping, CNC, lathe, milling, soldering</li>
+        </ul>
+    </section>
+
+    <footer id="contact">
+        <h2>Contact Me</h2>
+        <p>Email: <a href="mailto:j.magliulo0@gmail.com">j.magliulo0@gmail.com</a></p>
+        <p>GitHub: <a href="https://github.com/JoeMagEng" target="_blank">github.com/JoeMagEng</a></p>
+    </footer>
+</body>
+</html>

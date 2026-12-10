@@ -1,0 +1,13 @@
+title: Joseph Magliulo | Robotics Portfolio
+baseurl: ""
+url: "https://joemageng.github.io"
+markdown: kramdown
+
+collections:
+  projects:
+    output: true
+    permalink: /projects/:name/
+
+exclude:
+  - README.md
+  - PROJECT_TEMPLATE.md
