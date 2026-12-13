@@ -37,12 +37,12 @@ Target parts cost is about $20 to $40, and I already owned the ESP32.
 - **Generate the signal with a CC1101 instead of pressing a remote.** The clicker uses simple on-off keying: 10 bits, where a 0 is 0.5 ms on and 1.5 ms off, a 1 is the reverse, with about a 21 ms gap between repeats. Because it's a fixed code, the CC1101 can send the same pattern. It can also listen, so I can record my real clicker and confirm the bit order before the box ever transmits.
 - **A 25 cm straight wire antenna.** A quarter wavelength at 300 MHz. The springy antennas that ship with most CC1101 boards are cut for 433 MHz.
 - **GPS geofence in the box, not a phone app.** No iPhone, app or cell signal needed. An iPhone Shortcut hitting the box's own Wi-Fi web page is only an optional manual button.
-- **Two triggers.** *Arriving:* fire once within 50 m of a gate point, under 30 km/h, but only after being more than 300 m away. *Leaving:* fire once within 15 m of an exit point just inside the gate, but only if the trip started at home. My spot is covered, so the first GPS fix usually comes on the open-air driveway, which still counts as home.
+- **Two triggers.** *Arriving:* fire once within 60 m of either of two entry points (I approach the gate from the north and from the south), under 30 km/h, but only after being more than 150 m away. *Leaving:* fire once within 25 m of an exit point just inside the gate, but only if the trip started at home. My spot is covered, so the first GPS fix usually comes on the open-air driveway, which still counts as home. I started at 50 m, 15 m and 300 m on paper and settled on these numbers with the working build.
 - **Safety rules.** It never transmits without a GPS fix, each trigger fires once and must re-arm, and an Auto open switch on the web page turns it off (for lending the car out).
 - **ESPHome firmware.** Built-in CC1101 driver, GPS support, a setup Wi-Fi network, a web page with an Open gate button, and over-the-air updates, all from one YAML file.
 - **Fallback.** If the CC1101 can't open the gate, the ESP32 presses the button of a $16 Linear 308911 visor remote through a PC817 optocoupler, keeping the GPS logic the same.
 
-**Electronics.** Twelve jumper wires, everything on 3.3 V from the ESP32's regulator. The CC1101 runs on SPI (SCK 18, MISO 19, MOSI 23, CSN 5) with GDO0 on GPIO4 for transmit and GDO2 on GPIO16 for recording the clicker. The GPS TX goes to GPIO26. I drew the wiring as a diagram and as a Fritzing sketch with breadboard and schematic views, with custom parts for the ESP32 DevKitC, CC1101 and NEO-6M.
+**Electronics.** Twelve jumper wires. The CC1101 runs on 3.3 V only, and in the final build the GPS takes 5 V from VIN, because my 30-pin ESP32 DevKit has just one 3V3 pin. The CC1101 runs on SPI (SCK 18, MISO 19, MOSI 23, CSN 5) with GDO0 on GPIO4 for transmit and GDO2 on GPIO16 for recording the clicker. The GPS TX goes to GPIO26. I drew the wiring as a diagram and as a Fritzing sketch with breadboard and schematic views, with custom parts for the ESP32 DevKitC, CC1101 and NEO-6M. The hardware I actually used is a 30-pin ESP32 DevKit, a GY-GPS6MV2 NEO-6M board and a blue CC1101 V2.0 board marked 433M.
 
 ![Wiring diagram: CC1101 radio and NEO-6M GPS connected to the ESP32 DevKit](/assets/projects/hands-free-gate-opener/wiring-diagram.png)
 
@@ -58,20 +58,27 @@ Target parts cost is about $20 to $40, and I already owned the ESP32.
 
 ## Results
 
-The design, firmware config, wiring and enclosure v1 are done. Parts are being ordered now, and the build and gate test are still pending. The plan is a four-stage test: bench check, capture my real clicker to confirm the code, a breadboard test at the gate, then installing it in the car and tuning the trigger distances. I'm printing the case only after the breadboard opens the gate.
+It works. On December 13, 2026 the box opened the gate hands-free on a test drive, both coming in and going out.
 
-{% comment %}
-Fill in after the build and gate test:
 **What worked:**
+
+- **Capturing the clicker.** With the CC1101 listening, I recorded my real clicker. Its pulses came in at about 490 µs short and 1470 µs long, close to the 500/1500 µs I designed for, and the pattern decoded to my DIP switch setting with switch 1 sent first and ON = 1. That confirmed the two assumptions in the firmware before the box sent anything.
+- **The gate test.** The box opened the gate from the Open gate button on its own web page.
+- **A 433 MHz board at 300 MHz.** My CC1101 board is marked 433M, so I expected weak range at 300 MHz and had a 315 MHz board in mind as a backup. The range turned out to be fine.
+- **Hands-free.** On the test drive the GPS triggers opened the gate on arrival and on exit, with the box's status shown on its web page.
+
 **What failed and how I fixed it:**
-{% endcomment %}
 
-{% comment %}
+- **Couldn't flash the ESP32.** Every micro-USB cable I had was charge-only. A real data cable plus the CP210x driver fixed it.
+- **One 3V3 pin.** The 30-pin DevKit has a single 3V3 pin, so instead of splicing two power wires I moved the GPS to VIN, since the GY-GPS6MV2 board runs on 5 V.
+- **Logging in from my iPhone.** The iPhone's Wi-Fi sign-in popup can't show the box's password prompt, so I open the page in Safari instead.
+
+The firmware is merged into my project repo, and the box is still on jumper wires.
+
 ## Next time
-To fill in after the build and gate test.
 
-(Links come from repo/video/cad in the front matter.)
-{% endcomment %}
+- **Permanent build.** Move from jumper wires to a soldered board and resize the case. Enclosure v1 was sized for a 38-pin DevKitC before I knew which ESP32 I had, so next time I'd pin down the exact boards and measure them before starting the CAD.
+- **Map editor.** Set the entry and exit points by dropping pins on a map in the box's web page instead of editing coordinates and reflashing. This is in progress.
 
 {% comment %}
 PHOTO SHOT LIST (save to /assets/projects/hands-free-gate-opener/)
