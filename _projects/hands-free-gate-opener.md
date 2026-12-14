@@ -36,6 +36,8 @@ Parts cost about $20 to $40, and I already owned the ESP32.
 - **DIY box over HomeLink or a spare remote.** Much cheaper, and it can be fully automatic. A spare Linear 308911 visor remote, pressed by the ESP32 through a PC817 optocoupler, stayed in reserve as a fallback in case the CC1101 couldn't open the gate.
 - **Generate the signal with a CC1101 instead of pressing a remote.** The clicker uses simple on-off keying: 10 bits, where a 0 is a short pulse and a long gap, a 1 is the reverse, with about a 21 ms pause between repeats. Because it's a fixed code, the CC1101 can send the same pattern. It can also listen, so I recorded my real clicker and confirmed the bit order before the box ever transmitted.
 - **GPS geofence in the box, not a phone app.** No iPhone, app or cell signal needed. The box makes its own Wi-Fi network (GateBox) with a status page, an Open gate button and an Auto open switch, so the phone is only an optional manual button.
+
+  <img src="/assets/projects/hands-free-gate-opener/gatebox-page.png" alt="GateBox status page on a phone: Auto open switch, status, distances to entry and exit, satellites and the Open gate button (demo position)" width="320">
 - **ESPHome firmware.** Built-in CC1101 driver, GPS support, the web page and over-the-air updates, all from one YAML file. Secrets (the DIP code, passwords and the gate coordinates) live in a separate `secrets.yaml` that never goes into git.
 
 **The trigger logic.**
@@ -59,6 +61,10 @@ Before I had the parts, I also drew the design in Fritzing (breadboard and schem
 **Gate Map editor.** Typing coordinates into a config file and reflashing got old fast, so I added a small map app that runs on my PC (double-click *Gate Map*). It shows a satellite map with draggable pins for both entries and the exit, the open, arm and exit circles, and sliders for each distance and the max speed. **Save** writes the settings (with a backup every time), and **Update the box** reflashes the ESP32 over USB or over the GateBox Wi-Fi. When the PC is on GateBox it can also show the car's live position as a dot on the map, and the map can be saved for offline use, since GateBox has no internet. The app itself uses only Python's standard library and a bundled copy of Leaflet.
 
 ![Gate Map editor with demo points (not my real gate): entry and exit pins, their circles, and the distance sliders](/assets/projects/hands-free-gate-opener/gate-map.jpg)
+
+![Live view: the car's position from the box as a blue dot, with its status and distances (demo points)](/assets/projects/hands-free-gate-opener/gate-map-live.jpg)
+
+![Street map view after Update the box finished over USB (demo points)](/assets/projects/hands-free-gate-opener/gate-map-update.jpg)
 
 **CAD.** A parametric OpenSCAD enclosure, about 81 × 65 × 34 mm, printed in two parts in PETG or ASA because PLA softens in a parked car. The ESP32 sits on end ledges with room underneath for the Dupont plugs, the radio and GPS share a back bay, and the GPS patch antenna sits in a pocket under the lid facing up. Board sizes are variables at the top of the file. Version 1 was sized for a 38-pin board before I knew which ESP32 I had, so the permanent version is being resized.
 
@@ -97,12 +103,12 @@ PHOTO SHOT LIST (save to /assets/projects/hands-free-gate-opener/)
 
 Already added and embedded above:
 - clicker.jpg, wiring-real.png, fritzing-breadboard.png, fritzing-schematic.png,
-  gate-map.jpg (demo points in Denver), enclosure-render.png
+  gate-map.jpg, gate-map-live.jpg, gate-map-update.jpg, gatebox-page.png (all demo points in Denver),
+  enclosure-render.png
 
 Still to take (never show DIP switches, coordinates, passwords or the bit pattern):
 - cover.jpg              Box in the car with the gate in view (then set cover: in front matter)
 - breadboard.jpg         The jumper-wired prototype on the bench
-- gatebox-page.png       iPhone screenshot of the GateBox page (status, Open gate, Auto open)
 - gate-monitor.png       Gate Monitor window showing a GPS fix (crop out lat/lon)
 - assembled.jpg          Permanent board in the printed case
 - drive-through.mp4      Dash view of the gate opening as you pull up (good for video:)
