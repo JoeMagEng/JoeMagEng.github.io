@@ -3,7 +3,7 @@ title: Hands-Free Parking Gate Opener
 summary: A GPS-triggered box in my car that opens my apartment parking gate automatically.
 date: 2026-12-01
 dates: December 2026
-status: In progress
+status: Working prototype
 tags: [ESP32, RF, GPS, CAD, AI]
 cover:            # Add /assets/projects/hands-free-gate-opener/cover.jpg once it exists
 repo:
@@ -23,38 +23,48 @@ The official fix for my car is a HomeLink module at roughly $300. I wanted somet
 
 ## Build
 
-**Concept.** A small standalone box powered from the car's USB port, with three boards inside:
+**Concept.** A small standalone box powered from the car's USB port, with three boards:
 
-- an **ESP32** running the logic,
-- a **NEO-6M GPS** (GY-NEO6MV2) for position and speed,
-- a **CC1101 radio** that sends the same 300 MHz code as my clicker.
+- an **ESP32** (30-pin DevKit) running the logic,
+- a **NEO-6M GPS** (GY-GPS6MV2) for position and speed,
+- a **CC1101 radio** (blue V2.0 board) that sends the same 300 MHz code as my clicker.
 
-Target parts cost is about $20 to $40, and I already owned the ESP32.
+Parts cost about $20 to $40, and I already owned the ESP32.
 
 **Key decisions.**
 
-- **DIY box over HomeLink or a spare remote.** Much cheaper, and it can be fully automatic. A spare remote is kept as a fallback (see below).
-- **Generate the signal with a CC1101 instead of pressing a remote.** The clicker uses simple on-off keying: 10 bits, where a 0 is 0.5 ms on and 1.5 ms off, a 1 is the reverse, with about a 21 ms gap between repeats. Because it's a fixed code, the CC1101 can send the same pattern. It can also listen, so I can record my real clicker and confirm the bit order before the box ever transmits.
-- **A 25 cm straight wire antenna.** A quarter wavelength at 300 MHz. The springy antennas that ship with most CC1101 boards are cut for 433 MHz.
-- **GPS geofence in the box, not a phone app.** No iPhone, app or cell signal needed. An iPhone Shortcut hitting the box's own Wi-Fi web page is only an optional manual button.
-- **Two triggers.** *Arriving:* fire once within 60 m of either of two entry points (I approach the gate from the north and from the south), under 30 km/h, but only after being more than 150 m away. *Leaving:* fire once within 25 m of an exit point just inside the gate, but only if the trip started at home. My spot is covered, so the first GPS fix usually comes on the open-air driveway, which still counts as home. I started at 50 m, 15 m and 300 m on paper and settled on these numbers with the working build.
-- **Safety rules.** It never transmits without a GPS fix, each trigger fires once and must re-arm, and an Auto open switch on the web page turns it off (for lending the car out).
-- **ESPHome firmware.** Built-in CC1101 driver, GPS support, a setup Wi-Fi network, a web page with an Open gate button, and over-the-air updates, all from one YAML file.
-- **Fallback.** If the CC1101 can't open the gate, the ESP32 presses the button of a $16 Linear 308911 visor remote through a PC817 optocoupler, keeping the GPS logic the same.
+- **DIY box over HomeLink or a spare remote.** Much cheaper, and it can be fully automatic. A spare Linear 308911 visor remote, pressed by the ESP32 through a PC817 optocoupler, stayed in reserve as a fallback in case the CC1101 couldn't open the gate.
+- **Generate the signal with a CC1101 instead of pressing a remote.** The clicker uses simple on-off keying: 10 bits, where a 0 is a short pulse and a long gap, a 1 is the reverse, with about a 21 ms pause between repeats. Because it's a fixed code, the CC1101 can send the same pattern. It can also listen, so I recorded my real clicker and confirmed the bit order before the box ever transmitted.
+- **GPS geofence in the box, not a phone app.** No iPhone, app or cell signal needed. The box makes its own Wi-Fi network (GateBox) with a status page, an Open gate button and an Auto open switch, so the phone is only an optional manual button.
+- **ESPHome firmware.** Built-in CC1101 driver, GPS support, the web page and over-the-air updates, all from one YAML file. Secrets (the DIP code, passwords and the gate coordinates) live in a separate `secrets.yaml` that never goes into git.
 
-**Electronics.** Twelve jumper wires. The CC1101 runs on 3.3 V only, and in the final build the GPS takes 5 V from VIN, because my 30-pin ESP32 DevKit has just one 3V3 pin. The CC1101 runs on SPI (SCK 18, MISO 19, MOSI 23, CSN 5) with GDO0 on GPIO4 for transmit and GDO2 on GPIO16 for recording the clicker. The GPS TX goes to GPIO26. I drew the wiring as a diagram and as a Fritzing sketch with breadboard and schematic views, with custom parts for the ESP32 DevKitC, CC1101 and NEO-6M. The hardware I actually used is a 30-pin ESP32 DevKit, a GY-GPS6MV2 NEO-6M board and a blue CC1101 V2.0 board marked 433M.
+**The trigger logic.**
 
-![Wiring diagram: CC1101 radio and NEO-6M GPS connected to the ESP32 DevKit](/assets/projects/hands-free-gate-opener/wiring-diagram.png)
+- *Arriving:* open once within 60 m of either of two entry points (I approach from the north and from the south), under 30 km/h, but only after the car has been more than 150 m away. Driving past on the street is too fast to trigger it.
+- *Leaving:* open once inside an exit circle, but only if the trip started at home (the first GPS fix was near the gate, or the car sat parked there for 2 minutes), and only after 2 seconds above 6 km/h. That last rule stops GPS drift from opening the gate while the car is parked. I enlarged the exit circle to cover my parking spot, so the GPS lock is the only thing that can slow down a morning pull-out.
+- *Safety:* it never transmits without a GPS fix, each trigger fires once and has to re-arm, and the Auto open switch turns everything off (for lending out the car).
+
+**Electronics.** Twelve female-to-female jumpers straight onto the header pins. The CC1101 runs on SPI (SCK 18, MISO 19, MOSI 23, CSN 5), with GDO0 on GPIO4 to transmit and GDO2 on GPIO16 to record the clicker, and it gets 3.3 V only. The GPS sends position on GPIO26 and takes 5 V from VIN, since this DevKit has a single 3V3 pin and the GPS board has its own regulator.
+
+![Jumper wiring for my actual boards: 30-pin ESP32 DevKit, blue CC1101 V2.0 and GY-GPS6MV2](/assets/projects/hands-free-gate-opener/wiring-real.png)
+
+Before I had the parts, I also drew the design in Fritzing (breadboard and schematic views, with custom parts I didn't have in the library).
 
 ![Fritzing breadboard view](/assets/projects/hands-free-gate-opener/fritzing-breadboard.png)
 
 ![Fritzing schematic view](/assets/projects/hands-free-gate-opener/fritzing-schematic.png)
 
-**CAD.** A parametric OpenSCAD enclosure, about 81 × 65 × 34 mm, printed in two parts in PETG or ASA because PLA softens in a parked car. The ESP32 sits on end ledges with 22 mm of room underneath for the Dupont plugs, the USB port lines up with an end-wall cutout, the radio and GPS boards share a back bay, the antenna exits through a 7 mm hole, and the GPS patch sits in a pocket under the lid facing up. Four M3 screws hold the lid, and two slots take zip ties for mounting in the glovebox or armrest bin. Board sizes are variables at the top of the file so I can match them to my calipers before printing.
+**Bring-up tools.** A listen-only bring-up firmware checks the radio and GPS without ever transmitting, and a double-click *Gate Monitor* window turns the ESP32's USB log into plain English: whether the radio answers, GPS fix and satellites, and each captured radio burst judged as clicker or noise, with a check against the code in `secrets.yaml` so the code itself never has to be read out.
+
+**Gate Map editor.** Typing coordinates into a config file and reflashing got old fast, so I added a small map app that runs on my PC (double-click *Gate Map*). It shows a satellite map with draggable pins for both entries and the exit, the open, arm and exit circles, and sliders for each distance and the max speed. **Save** writes the settings (with a backup every time), and **Update the box** reflashes the ESP32 over USB or over the GateBox Wi-Fi. When the PC is on GateBox it can also show the car's live position as a dot on the map, and the map can be saved for offline use, since GateBox has no internet. The app itself uses only Python's standard library and a bundled copy of Leaflet.
+
+![Gate Map editor with demo points (not my real gate): entry and exit pins, their circles, and the distance sliders](/assets/projects/hands-free-gate-opener/gate-map.jpg)
+
+**CAD.** A parametric OpenSCAD enclosure, about 81 × 65 × 34 mm, printed in two parts in PETG or ASA because PLA softens in a parked car. The ESP32 sits on end ledges with room underneath for the Dupont plugs, the radio and GPS share a back bay, and the GPS patch antenna sits in a pocket under the lid facing up. Board sizes are variables at the top of the file. Version 1 was sized for a 38-pin board before I knew which ESP32 I had, so the permanent version is being resized.
 
 ![OpenSCAD render of the two-part enclosure: base and lid](/assets/projects/hands-free-gate-opener/enclosure-render.png)
 
-**How I used AI.** I worked through this project with Claude. It identified my remote's model and specs from photos, compared options (HomeLink, spare remotes, a phone-triggered clicker, a DIY box), helped design the GPS trigger logic, researched parts and prices, worked out the wiring, generated the OpenSCAD enclosure and the Fritzing file (including the custom parts), and wrote the build documentation and testing plan. I made the calls on cost, standalone operation and where the box lives in the car.
+**How I used AI.** I worked through this project with Claude. It identified my remote's model and specs from photos, compared options (HomeLink, spare remotes, a phone-triggered clicker, a DIY box), helped design the GPS trigger logic, researched parts, drew the wiring for my actual boards, generated the OpenSCAD case and the Fritzing file (including custom parts), wrote and debugged the ESPHome firmware and the bring-up monitor, built the Gate Map editor, and wrote the build documentation. I made the calls on cost, standalone operation, where the box lives in the car and how big the circles should be, and I did the wiring, flashing and every test at the gate.
 
 ## Results
 
@@ -62,43 +72,38 @@ It works. On December 13, 2026 the box opened the gate hands-free on a test driv
 
 **What worked:**
 
-- **Capturing the clicker.** With the CC1101 listening, I recorded my real clicker. Its pulses came in at about 490 µs short and 1470 µs long, close to the 500/1500 µs I designed for, and the pattern decoded to my DIP switch setting with switch 1 sent first and ON = 1. That confirmed the two assumptions in the firmware before the box sent anything.
-- **The gate test.** The box opened the gate from the Open gate button on its own web page.
+- **Capturing the clicker.** With the CC1101 listening, I recorded my real clicker. Its pulses came in at about 490 µs short and 1470 µs long, close to the 500/1500 µs I designed for, and the pattern decoded to my DIP switch setting with switch 1 sent first and ON = 1. That confirmed both assumptions in the firmware before the box sent anything.
+- **The gate test.** The box opened the gate from the Open gate button on its GateBox page.
 - **A 433 MHz board at 300 MHz.** My CC1101 board is marked 433M, so I expected weak range at 300 MHz and had a 315 MHz board in mind as a backup. The range turned out to be fine.
-- **Hands-free.** On the test drive the GPS triggers opened the gate on arrival and on exit, with the box's status shown on its web page.
+- **Hands-free.** On the test drive the GPS triggers opened the gate on arrival and on exit, with the box's status ("Ready: will open on arrival", "Opened on exit") shown live on the GateBox page.
 
 **What failed and how I fixed it:**
 
-- **Couldn't flash the ESP32.** Every micro-USB cable I had was charge-only. A real data cable plus the CP210x driver fixed it.
-- **One 3V3 pin.** The 30-pin DevKit has a single 3V3 pin, so instead of splicing two power wires I moved the GPS to VIN, since the GY-GPS6MV2 board runs on 5 V.
-- **Logging in from my iPhone.** The iPhone's Wi-Fi sign-in popup can't show the box's password prompt, so I open the page in Safari instead.
+- **Couldn't flash the ESP32.** Every micro-USB cable I had was charge-only. A real data cable plus the CP210x USB driver fixed it.
+- **One 3V3 pin.** The 30-pin DevKit has a single 3V3 pin, so instead of splicing two power wires I moved the GPS to VIN.
+- **Logging in from my iPhone.** The iPhone's Wi-Fi sign-in popup can't show the box's password prompt, so I open the GateBox page in Safari instead.
+- **Tuning by reflashing.** Every distance change meant editing coordinates and numbers by hand and reflashing. The Gate Map editor replaced that with dragging pins and one button.
+- **A bigger exit circle could misfire.** Covering my parking spot meant a parked car's GPS drift might look like movement, so I added the 2-seconds-above-6-km/h rule before enlarging it.
 
-The firmware is merged into my project repo, and the box is still on jumper wires.
+The box still runs on jumper wires in the car while the permanent version is built.
 
 ## Next time
 
-- **Permanent build.** Move from jumper wires to a soldered board and resize the case. Enclosure v1 was sized for a 38-pin DevKitC before I knew which ESP32 I had, so next time I'd pin down the exact boards and measure them before starting the CAD.
-- **Map editor.** Set the entry and exit points by dropping pins on a map in the box's web page instead of editing coordinates and reflashing. This is in progress.
+- **Permanent build.** Move from jumpers to a soldered board and print a case resized for the 30-pin DevKit. Next time I'd pin down the exact boards and measure them before starting the CAD.
+- **Cold starts.** Watch how fast the GPS locks on winter mornings under the covered spot, and add an external active antenna on the dash if it's too slow.
 
 {% comment %}
 PHOTO SHOT LIST (save to /assets/projects/hands-free-gate-opener/)
 
 Already added and embedded above:
-- clicker.jpg            Opened clicker (DIP switches blurred) beside its model label
-- wiring-diagram.png     from enclosure/wiring.png
-- fritzing-breadboard.png
-- fritzing-schematic.png
-- enclosure-render.png   OpenSCAD preview of base and lid
+- clicker.jpg, wiring-real.png, fritzing-breadboard.png, fritzing-schematic.png,
+  gate-map.jpg (demo points in Denver), enclosure-render.png
 
-To take as you build:
-- cover.jpg              Finished box in the glovebox or armrest with the gate in view (front matter image)
-- parts-layout.jpg       ESP32, CC1101, GPS module, patch antenna and antenna wire laid out on the bench
-- breadboard.jpg         The bench prototype wired with jumpers and the 25 cm antenna
-- clicker-capture.png    Screenshot of the ESPHome log showing the captured clicker timings (hide the bit pattern if it reveals the code)
-- gate-test.jpg          Breadboard test at the gate (or gate-test.mp4 as a short clip)
-- print-in-progress.jpg  The case printing
-- assembled-open.jpg     Boards installed in the printed base, lid off
-- assembled-closed.jpg   Closed box with antenna wire out
-- web-page.png           Phone screenshot of the GateBox page with Open gate and Auto open
-- drive-through.mp4      Dash view of the gate opening as you pull up (good candidate for the Video link)
+Still to take (never show DIP switches, coordinates, passwords or the bit pattern):
+- cover.jpg              Box in the car with the gate in view (then set cover: in front matter)
+- breadboard.jpg         The jumper-wired prototype on the bench
+- gatebox-page.png       iPhone screenshot of the GateBox page (status, Open gate, Auto open)
+- gate-monitor.png       Gate Monitor window showing a GPS fix (crop out lat/lon)
+- assembled.jpg          Permanent board in the printed case
+- drive-through.mp4      Dash view of the gate opening as you pull up (good for video:)
 {% endcomment %}
