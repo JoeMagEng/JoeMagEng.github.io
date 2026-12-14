@@ -43,7 +43,7 @@ Parts cost about $20 to $40, and I already owned the ESP32.
 **The trigger logic.**
 
 - *Arriving:* open once within 60 m of either of two entry points (I approach from the north and from the south), under 30 km/h, but only after the car has been more than 150 m away. Driving past on the street is too fast to trigger it.
-- *Leaving:* open once inside an exit circle, but only if the trip started at home (the first GPS fix was near the gate, or the car sat parked there for 2 minutes), and only after 2 seconds above 6 km/h. That last rule stops GPS drift from opening the gate while the car is parked. I enlarged the exit circle to cover my parking spot, so the GPS lock is the only thing that can slow down a morning pull-out.
+- *Leaving:* open once within 25 m of an exit point just inside the gate, but only if the trip started at home (the first GPS fix was near the gate, or the car sat parked there for 2 minutes), and only after 2 seconds above 6 km/h. That last rule stops GPS drift from opening the gate while the car is parked. The 25 m exit circle already covers my parking spot, so the GPS lock is the only thing that can slow down a morning pull-out.
 - *Safety:* it never transmits without a GPS fix, each trigger fires once and has to re-arm, and the Auto open switch turns everything off (for lending out the car).
 
 **Electronics.** Twelve female-to-female jumpers straight onto the header pins. The CC1101 runs on SPI (SCK 18, MISO 19, MOSI 23, CSN 5), with GDO0 on GPIO4 to transmit and GDO2 on GPIO16 to record the clicker, and it gets 3.3 V only. The GPS sends position on GPIO26 and takes 5 V from VIN, since this DevKit has a single 3V3 pin and the GPS board has its own regulator.
@@ -87,9 +87,9 @@ It works. On December 13, 2026 the box opened the gate hands-free on a test driv
 
 - **Couldn't flash the ESP32.** Every micro-USB cable I had was charge-only. A real data cable plus the CP210x USB driver fixed it.
 - **One 3V3 pin.** The 30-pin DevKit has a single 3V3 pin, so instead of splicing two power wires I moved the GPS to VIN.
-- **Logging in from my iPhone.** The iPhone's Wi-Fi sign-in popup can't show the box's password prompt, so I open the GateBox page in Safari instead.
+- **Logging in from my iPhone.** The iPhone's Wi-Fi sign-in popup can't show a page login box, so I dropped the page login (the WPA2 Wi-Fi password already keeps strangers out) and open the GateBox page in Safari.
 - **Tuning by reflashing.** Every distance change meant editing coordinates and numbers by hand and reflashing. The Gate Map editor replaced that with dragging pins and one button.
-- **A bigger exit circle could misfire.** Covering my parking spot meant a parked car's GPS drift might look like movement, so I added the 2-seconds-above-6-km/h rule before enlarging it.
+- **GPS drift while parked.** With an exit circle that covers my parking spot, a parked car's GPS drift could look like movement and open the gate. I added the 2-seconds-above-6-km/h rule so only a real pull-out counts.
 
 The box still runs on jumper wires in the car while the permanent version is built.
 
