@@ -36,9 +36,9 @@ Parts cost about $20 to $40, and I already owned the ESP32.
 - **DIY box over HomeLink or a spare remote.** Much cheaper, and it can be fully automatic. A spare Linear 308911 visor remote, pressed by the ESP32 through a PC817 optocoupler, stayed in reserve as a fallback in case the CC1101 couldn't open the gate.
 - **Generate the signal with a CC1101 instead of pressing a remote.** The clicker uses simple on-off keying: 10 bits, where a 0 is a short pulse and a long gap, a 1 is the reverse, with about a 21 ms pause between repeats. Because it's a fixed code, the CC1101 can send the same pattern. It can also listen, so I recorded my real clicker and confirmed the bit order before the box ever transmitted.
 - **GPS geofence in the box, not a phone app.** No iPhone, app or cell signal needed. The box makes its own Wi-Fi network (GateBox) with a status page, an Open gate button and an Auto open switch, so the phone is only an optional manual button.
-
-  <img src="/assets/projects/hands-free-gate-opener/gatebox-page.png" alt="GateBox status page on a phone: Auto open switch, status, distances to entry and exit, satellites and the Open gate button (demo position)" width="320">
 - **ESPHome firmware.** Built-in CC1101 driver, GPS support, the web page and over-the-air updates, all from one YAML file. Secrets (the DIP code, passwords and the gate coordinates) live in a separate `secrets.yaml` that never goes into git.
+
+<img src="/assets/projects/hands-free-gate-opener/gatebox-page.png" alt="GateBox status page on a phone: Auto open switch, status, distances to entry and exit, satellites and the Open gate button (demo position)" width="320">
 
 **The trigger logic.**
 
