@@ -107,7 +107,7 @@ The box still runs on jumper wires in the car. The permanent carrier and case ar
 
 ## Next time
 
-- **Finish the permanent build.** Solder the compact carrier, print the snap-on case and test it in the car. Next time I'd pin down the exact boards and measure them before starting any CAD. The first case and an early 90 × 70 mm carrier were both sized before I knew my parts.
+- **Finish the permanent build.** Solder the compact carrier, print the snap-on case and test it in the car. Next time I'd pin down the exact boards and measure them before starting any CAD. The first case was sized for a 38-pin board before I knew which ESP32 I had.
 - **Cold starts.** Watch how fast the GPS locks on winter mornings under the covered spot, and add an external active antenna on the dash if it's too slow.
 
 {% comment %}
