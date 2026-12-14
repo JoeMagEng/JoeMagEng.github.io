@@ -66,11 +66,34 @@ Before I had the parts, I also drew the design in Fritzing (breadboard and schem
 
 ![Street map view after Update the box finished over USB (demo points)](/assets/projects/hands-free-gate-opener/gate-map-update.jpg)
 
-**CAD.** A parametric OpenSCAD enclosure, about 81 × 65 × 34 mm, printed in two parts in PETG or ASA because PLA softens in a parked car. The ESP32 sits on end ledges with room underneath for the Dupont plugs, the radio and GPS share a back bay, and the GPS patch antenna sits in a pocket under the lid facing up. Board sizes are variables at the top of the file. Version 1 was sized for a 38-pin board before I knew which ESP32 I had, so the permanent version is being resized.
+**Reliability update.** After the first drives I tightened the logic so a wrong open, or a missed one, is much harder:
+
+- The GPS is now read every second. ESPHome's default was every 20 s, which at 30 km/h is about 170 m, enough to skip right over a 60 m circle.
+- Nothing opens with fewer than 4 satellites or a poor fix (HDOP 5 or more), and any jump faster than 250 km/h is thrown out as a glitch.
+- Arrival arms only after 5 good seconds in a row beyond the arm distance, and only fires if the car moved in the last 30 s, so a parked car never opens the gate.
+- It never auto-opens twice within 90 s, and that timer is kept in flash so a quick power cycle can't reset it.
+- The box keeps its last 20 events in flash: every open, every miss with its reason (too fast, not armed, weak GPS), and how long the GPS took to lock after power-on. The GateBox page shows the last event and the GPS fix time, and Gate Map has a **Drive log** that plots each open and miss on the map so I can tune the circles from real drives.
+- For faster mornings, the box saves where the car is parked and sends that position to the GPS at the next power-on (u-blox `UBX-AID-INI` over the RX wire), so it starts searching near the right satellites.
+
+![Gate Map Drive log: opens in green and misses in red, each with time, distance, speed and satellites (demo events and points)](/assets/projects/hands-free-gate-opener/gate-map-drive-log.jpg)
+
+**CAD.** A parametric OpenSCAD enclosure, about 81 × 65 × 34 mm, printed in two parts in PETG or ASA because PLA softens in a parked car. The ESP32 sits on end ledges with room underneath for the Dupont plugs, the radio and GPS share a back bay, and the GPS patch antenna sits in a pocket under the lid facing up. Board sizes are variables at the top of the file. Version 1 was sized for a 38-pin board before I knew which ESP32 I had, which is why the permanent build below has a new case.
 
 ![OpenSCAD render of the two-part enclosure: base and lid](/assets/projects/hands-free-gate-opener/enclosure-render.png)
 
-**How I used AI.** I worked through this project with Claude. It identified my remote's model and specs from photos, compared options (HomeLink, spare remotes, a phone-triggered clicker, a DIY box), helped design the GPS trigger logic, researched parts, drew the wiring for my actual boards, generated the OpenSCAD case and the Fritzing file (including custom parts), wrote and debugged the ESPHome firmware and the bring-up monitor, built the Gate Map editor, and wrote the build documentation. I made the calls on cost, standalone operation, where the box lives in the car and how big the circles should be, and I did the wiring, flashing and every test at the gate.
+**Permanent build (designed, not yet built).** Jumper wires loosen with vibration and heat in a car, so the permanent version solders the circuit onto a carrier board. I compared three options: a soldered perfboard, a custom PCB, and leaving the jumpers in a box. I chose perfboard because I only need one unit, it's the cheapest, and it's ready in a day or two instead of two to three weeks for a PCB order with a 5-board minimum.
+
+- **Compact carrier.** All eight CC1101 signals sit on one pin row of the ESP32 and all four GPS signals on the other, so the radio and GPS can sit right behind the pins they use. That fits everything on a 23 × 24 hole carrier (58.4 × 61 mm) cut from a 7 × 9 cm protoboard, with 12 short wires and every module in female-header sockets so it can still be swapped out. The circuit is unchanged, so the firmware is too.
+- **Snap-on case v2.1.** 66 × 68 × 34 mm with no screws. The lid's pegs clamp the modules down, four bumps on the lid click into grooves in the walls, the SMA antenna exits through a slot in the back wall, and the GPS patch sits under the lid facing the sky.
+- **Custom PCB as a backup.** I also had the same layout drawn as a two-layer KiCad board that drops into the same case. It passes the design rule check and the Gerbers are ready, at an estimated $7 to $15 for 5 boards including shipping and tariff. I haven't ordered it.
+
+![Solder map for the compact perfboard carrier: top and bottom views and the 12-wire table](/assets/projects/hands-free-gate-opener/perfboard-layout.png)
+
+![Snap-on case v2.1 with the modules in place](/assets/projects/hands-free-gate-opener/case-v2-assembled.png)
+
+![KiCad render of the alternative custom PCB (not ordered)](/assets/projects/hands-free-gate-opener/pcb-render.png)
+
+**How I used AI.** I worked through this project with Claude. It identified my remote's model and specs from photos, compared options (HomeLink, spare remotes, a phone-triggered clicker, a DIY box), helped design the GPS trigger logic, researched parts, drew the wiring for my actual boards, generated the OpenSCAD cases, the Fritzing file (including custom parts), the perfboard solder map and the KiCad PCB, wrote and debugged the ESPHome firmware and the bring-up monitor, built the Gate Map editor and its drive log, hardened the trigger logic, and wrote the build documentation. I made the calls on cost, standalone operation, where the box lives in the car and how big the circles should be, and I did the wiring, flashing and every test at the gate.
 
 ## Results
 
@@ -89,27 +112,29 @@ It works. On December 13, 2026 the box opened the gate hands-free on a test driv
 - **One 3V3 pin.** The 30-pin DevKit has a single 3V3 pin, so instead of splicing two power wires I moved the GPS to VIN.
 - **Logging in from my iPhone.** The iPhone's Wi-Fi sign-in popup can't show a page login box, so I dropped the page login (the WPA2 Wi-Fi password already keeps strangers out) and open the GateBox page in Safari.
 - **Tuning by reflashing.** Every distance change meant editing coordinates and numbers by hand and reflashing. The Gate Map editor replaced that with dragging pins and one button.
+- **GPS read too slowly.** ESPHome was only reading the GPS every 20 s, long enough at 30 km/h to drive straight through a 60 m circle between readings. I set it to read every second and added the satellite, HDOP and glitch checks above.
 - **GPS drift while parked.** With an exit circle that covers my parking spot, a parked car's GPS drift could look like movement and open the gate. I added the 2-seconds-above-6-km/h rule so only a real pull-out counts.
 
-The box still runs on jumper wires in the car while the permanent version is built.
+The box still runs on jumper wires in the car. The permanent carrier and case are designed but not yet soldered or printed.
 
 ## Next time
 
-- **Permanent build.** Move from jumpers to a soldered board and print a case resized for the 30-pin DevKit. Next time I'd pin down the exact boards and measure them before starting the CAD.
-- **Cold starts.** Watch how fast the GPS locks on winter mornings under the covered spot, and add an external active antenna on the dash if it's too slow.
+- **Finish the permanent build.** Solder the compact carrier, print the snap-on case and test it in the car. Next time I'd pin down the exact boards and measure them before starting any CAD. The first case was sized for a 38-pin board before I knew which ESP32 I had.
+- **Cold starts.** Watch the GPS fix time on the GateBox page on winter mornings. If it's 30 s or more every day, the GPS module's backup cell isn't holding the satellite data, so I'd replace it or add a supercap, and add an external active antenna on the dash if it's still slow.
 
 {% comment %}
 PHOTO SHOT LIST (save to /assets/projects/hands-free-gate-opener/)
 
 Already added and embedded above:
 - clicker.jpg, wiring-real.png, fritzing-breadboard.png, fritzing-schematic.png,
-  gate-map.jpg, gate-map-live.jpg, gate-map-update.jpg, gatebox-page.png (all demo points in Denver),
-  enclosure-render.png
+  gate-map.jpg, gate-map-live.jpg, gate-map-update.jpg, gatebox-page.png, gate-map-drive-log.jpg (all demo points in Denver),
+  enclosure-render.png, perfboard-layout.png, case-v2-assembled.png, pcb-render.png
 
 Still to take (never show DIP switches, coordinates, passwords or the bit pattern):
 - cover.jpg              Box in the car with the gate in view (then set cover: in front matter)
 - breadboard.jpg         The jumper-wired prototype on the bench
 - gate-monitor.png       Gate Monitor window showing a GPS fix (crop out lat/lon)
-- assembled.jpg          Permanent board in the printed case
+- carrier-soldered.jpg   The soldered perfboard carrier with modules in their sockets
+- assembled.jpg          Carrier in the printed snap-on case
 - drive-through.mp4      Dash view of the gate opening as you pull up (good for video:)
 {% endcomment %}
