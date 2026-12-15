@@ -24,16 +24,48 @@ so a single rotating input per set turns into a smooth walking motion.
 - **Control:** an Arduino drives NEMA 17 stepper motors through A4988 drivers, using the Stepper library.
   I tuned the current and step profiles for a smooth, power-efficient gait.
 
-<!-- Add build photos here, e.g.
-![Linkage assembly](/assets/projects/walking-robot/linkage.jpg)
--->
+## Prototype and CAD documentation
+
+The physical prototype uses a central electronics enclosure with geared linkage assemblies mounted on either side. The final CAD assembly and drawing sheet document the mounting hubs, front and rear shafts, gears, couplers, stepper motors, A4988 motor drivers, Arduino Nano (as labeled in the CAD drawing), and front ultrasonic sensor. The exact controller installed in the photographed prototype is not confirmed by the drawing alone.
+
+{% assign media_root = '/assets/projects/walking-robot/' %}
+{% assign prototype = site.static_files | where: 'path', '/assets/projects/walking-robot/prototype.jpg' | first %}
+{% if prototype %}
+![Physical eight-legged walking robot prototype]({{ media_root | append: 'prototype.jpg' | relative_url }})
+{% endif %}
+{% assign assembly = site.static_files | where: 'path', '/assets/projects/walking-robot/cad-assembly.png' | first %}
+{% if assembly %}
+![Final CAD assembly]({{ media_root | append: 'cad-assembly.png' | relative_url }})
+{% endif %}
+{% assign drawing = site.static_files | where: 'path', '/assets/projects/walking-robot/cad-drawing.png' | first %}
+{% if drawing %}
+![Annotated final design drawing sheet]({{ media_root | append: 'cad-drawing.png' | relative_url }})
+{% endif %}
 
 ## Results
 - Validated repeatability, tolerance stack-up and failure modes, and wrote the test plans.
 - Iterated on the gait based on testing.
 - Wrote a demo write-up covering setup, calibration and common failure modes.
 
-<!-- Add a demo video or GIF and any numbers (walking speed, weight, battery life). -->
+## Demonstrations
 
-<!-- ## Next time
-What would you change in version two? -->
+{% assign demo_names = 'demo-01.mp4,demo-02.mp4' | split: ',' %}
+{% for demo in demo_names %}
+{% assign demo_path = media_root | append: demo %}
+{% assign demo_file = site.static_files | where: 'path', demo_path | first %}
+{% if demo_file %}
+<video controls playsinline preload="metadata" style="max-width: 100%; height: auto;">
+  <source src="{{ demo_path | relative_url }}" type="video/mp4">
+  <a href="{{ demo_path | relative_url }}">Download demonstration video</a>
+</video>
+{% endif %}
+{% endfor %}
+
+The prototype documentation is qualitative; walking speed, payload, endurance and measured efficiency are not reported here.
+
+## Potential next iteration
+
+- Quantify gait repeatability, walking speed, current draw and runtime.
+- Improve wiring retention and access to electronics for troubleshooting.
+- Measure gear backlash and linkage clearances before refining the mechanical design.
+
