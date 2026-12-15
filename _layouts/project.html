@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
     {% include head.html %}
-    <title>{{ page.title }} | Joseph Magliulo</title>
+    <title>{{ page.title }} | Quantum AI Development</title>
     <meta name="description" content="{{ page.summary }}">
 </head>
 <body>
 <div class="wrap">
     <nav class="topnav">
-        <a class="brand" href="{{ '/' | relative_url }}">JM / DWG-001</a>
+        <a class="brand" href="{{ '/' | relative_url }}">QD / DWG-001</a>
         <ul>
             <li><a href="{{ '/' | relative_url }}">Home</a></li>
             <li><a href="{{ '/#projects' | relative_url }}">Projects</a></li>
@@ -28,7 +28,7 @@
             </div>
         </div>
         <div class="titleblock">
-            <div><b>Drawn by</b>J. Magliulo</div>
+            <div><b>Drawn by</b>Quantum Developments</div>
             <div><b>Dates</b>{{ page.dates | default: page.date | date: "%B %Y" }}</div>
             <div class="wide"><b>Materials &amp; tools</b>{% if page.tags %}{{ page.tags | join: " · " }}{% endif %}</div>
         </div>
@@ -56,7 +56,6 @@
     <footer id="contact" class="site-footer">
         <span>Rev A · Let's build something.</span>
         <span>
-            <a href="mailto:j.magliulo0@gmail.com">j.magliulo0@gmail.com</a> &nbsp;·&nbsp;
             <a href="https://github.com/JoeMagEng" target="_blank" rel="noopener">github.com/JoeMagEng</a>
         </span>
     </footer>

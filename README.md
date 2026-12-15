@@ -1,4 +1,4 @@
-# Joseph Magliulo's Robotics Portfolio
+# Quantum Developments Robotics Portfolio
 
 Welcome to my personal portfolio! This website showcases my robotics projects, engineering designs, and how I use AI tools to build them. It highlights my technical expertise, creativity, and passion for innovation.
 

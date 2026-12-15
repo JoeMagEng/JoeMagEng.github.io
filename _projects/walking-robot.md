@@ -13,7 +13,7 @@ layout: project
 ---
 
 ## Problem
-For senior design, our team (Craig Baumann, Joseph Magliulo, Timothy McMahon and Usman Sohail) set out to build a robot that walks using a purely mechanical leg linkage
+For senior design, our four-person team set out to build a robot that walks using a purely mechanical leg linkage
 rather than a joint motor for every leg. We used four sets of Jansen linkages, which makes eight legs,
 so a single rotating input per set turns into a smooth walking motion. Our motivating application was construction-site hazard patrol; uneven terrain, weather resistance and a stable one-meter walk were design objectives, not certified capabilities.
 
